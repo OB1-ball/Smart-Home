@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Control | V1.0</title>
+<style>
+:root{--bg:#080a0d;--panel:#14171c;--panel2:#1b1f25;--yellow:#ffd21f;--green:#39e85b;--red:#f12d35;--muted:#9299a3;--line:#343a42}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b222b 0%,var(--bg) 58%);color:#f5f7fa;font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px clamp(16px,4vw,48px);border-bottom:2px solid var(--yellow);background:#090b0eeb}
+.brand{display:flex;align-items:center;gap:16px}.brand-icon{font-size:42px;color:var(--yellow)}h1{font-size:clamp(23px,3vw,36px);margin:0;font-weight:800}.brand h1 span{color:var(--yellow)}.sub{color:#aeb4bd;margin-top:5px;font-size:14px}
+.connection{display:flex;align-items:center;gap:10px;color:var(--green);font-weight:700;white-space:nowrap}.dot{width:10px;height:10px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
+nav{display:flex;gap:8px;padding:12px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);overflow:auto}
+nav button{border:0;background:transparent;color:#c5cad1;padding:12px 18px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+nav button.active{background:var(--yellow);color:#111}
+main{padding:24px clamp(16px,4vw,48px);max-width:1500px;margin:auto}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.section-title h2{margin:0;font-size:22px}.tag{border:1px solid #414851;color:#aeb5bf;border-radius:20px;padding:6px 10px;font-size:12px}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.room{background:linear-gradient(145deg,#20252b,#101317);border:1px solid #4a5058;border-radius:18px;padding:16px;box-shadow:0 8px 22px #0005;transition:.2s}
+.room.on{border:2px solid var(--green);box-shadow:0 0 15px #39e85b35}
+.room-head{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;margin-bottom:15px}.room-icon{font-size:27px}
+.status{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:30px;padding:10px;margin-bottom:14px;background:#33383e;color:#c8cdd3;border:1px solid #535a62;font-size:19px;font-weight:800}
+.room.on .status{background:#063e13;color:#7dff91;border-color:#17b933}
+.status-light{width:12px;height:12px;border-radius:50%;background:#aeb4ba}.room.on .status-light{background:#5aff73;box-shadow:0 0 10px #39e85b}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions button{padding:12px 8px;border:0;border-radius:11px;color:white;font-weight:800;font-size:15px;cursor:pointer;transition:filter .15s,transform .15s}.actions button:hover{filter:brightness(1.12);transform:translateY(-1px)}.on-btn{background:linear-gradient(#29d94d,#0b9c29)}.off-btn{background:linear-gradient(#f63a40,#c8111a)}
+.bottom{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px;margin-top:22px}.panel{background:linear-gradient(145deg,#1a1e23,#0e1013);border:1px solid var(--line);border-radius:16px;padding:20px}.panel h3{margin:0 0 16px;color:#e8ebef;font-size:17px}.power-value{font-size:36px;color:var(--yellow);font-weight:900}.mini-note{color:var(--muted);font-size:13px;margin-top:7px}.checks{display:grid;gap:10px}.check{display:flex;justify-content:space-between;gap:10px;color:#cbd0d7}.good{color:var(--green);font-weight:700}.mode{border:1px solid var(--yellow);border-radius:12px;padding:14px;text-align:center;color:var(--yellow);font-weight:800;font-size:18px}
+footer{text-align:center;color:#8e959e;padding:22px;border-top:1px solid #252a30;margin-top:10px;font-size:13px}footer span{color:var(--yellow)}
+.toast{position:fixed;right:20px;bottom:20px;background:#20252b;border:1px solid var(--yellow);color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 8px 30px #0008;display:none}
+@media(max-width:1050px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
+@media(max-width:620px){header{align-items:flex-start}.brand-icon{font-size:30px}.connection{font-size:12px}.rooms{grid-template-columns:1fr 1fr;gap:10px}.room{padding:12px}.room-head{font-size:16px}.actions button{font-size:12px;padding:10px 5px}.status{font-size:15px}.bottom{grid-template-columns:1fr}.bottom .panel:last-child{grid-column:auto}nav button{padding:10px 12px}}
+@media(max-width:390px){.rooms{grid-template-columns:1fr}.connection{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-icon">⌂</div><div><h1>Smart Home <span>Control</span></h1><div class="sub">IoT Home Automation System · V1.0</div></div></div>
+  <div class="connection"><span class="dot"></span><span>DEMO ONLINE</span></div>
+</header>
+<nav>
+  <button class="active" data-tab="home">⌂ &nbsp; Home</button>
+  <button data-tab="energy">ϟ &nbsp; Energy</button>
+  <button data-tab="statistics">▥ &nbsp; Statistics</button>
+  <button data-tab="settings">⚙ &nbsp; Settings</button>
+</nav>
+<main>
+  <section id="home">
+    <div class="section-title"><h2>Room Control</h2><span class="tag">4 CHANNELS · SIMULATION</span></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="bottom">
+      <article class="panel"><h3>⚡ Power Consumption</h3><div class="power-value" id="power">0 W</div><div class="mini-note">ค่าจำลองสำหรับหน้าออกแบบ · ยังไม่อ่านจาก PZEM</div></article>
+      <article class="panel"><h3>▣ System Status</h3><div class="checks"><div class="check"><span>ESP32-S3</span><span class="good">● Demo</span></div><div class="check"><span>ESP32 CYD</span><span class="good">● Demo</span></div><div class="check"><span>Web UI</span><span class="good">● Ready</span></div><div class="check"><span>UART / Cloud</span><span style="color:var(--yellow)">Not connected</span></div></div></article>
+      <article class="panel"><h3>◉ Control Mode</h3><div class="mode">🌐 Web Control<br><small style="font-size:12px;font-weight:500;color:#bfc5cd">Interactive UI Preview</small></div></article>
+    </div>
+  </section>
+  <section id="other" style="display:none">
+    <div class="section-title"><h2 id="other-title">Energy</h2><span class="tag">UI PREVIEW</span></div>
+    <article class="panel"><p id="other-text">ส่วนนี้เป็นตัวอย่างหน้าจอออกแบบ ขั้นต่อไปจะเติมข้อมูลและระบบจริง</p><button class="on-btn" style="border:0;border-radius:9px;padding:11px 16px;color:#fff;cursor:pointer" onclick="showTab('home')">กลับหน้า Home</button></article>
+  </section>
+</main>
+<footer>Smart Home Model <span>V1.0</span> · Web UI Prototype · ESP32 CYD + ESP32-S3</footer>
+<div class="toast" id="toast"></div>
+<script>
+const rooms = [
+  {name:"Room 1",icon:"🛏️",on:false},
+  {name:"Room 2",icon:"🛋️",on:false},
+  {name:"Room 3",icon:"🍽️",on:false},
+  {name:"Room 4",icon:"🛁",on:false}
+];
+function render(){
+  const root=document.getElementById("rooms");
+  root.innerHTML=rooms.map((r,i)=>`<article class="room ${r.on?'on':''}">
+    <div class="room-head"><span class="room-icon">${r.icon}</span><span>${r.name}</span></div>
+    <div class="status"><span class="status-light"></span>${r.on?'ON':'OFF'}</div>
+    <div class="actions">
+      <button class="on-btn" onclick="setRoom(${i},true)">⏻ ON</button>
+      <button class="off-btn" onclick="setRoom(${i},false)">⏻ OFF</button>
+    </div>
+  </article>`).join("");
+  document.getElementById("power").textContent=(rooms.filter(r=>r.on).length*9)+" W";
+}
+function setRoom(i,state){
+  rooms[i].on=state;render();
+  showToast(`${rooms[i].name}: ${state?'ON':'OFF'} · DEMO (ยังไม่ส่งคำสั่งไป ESP32)`);
+}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2600)}
+function showTab(tab){
+  document.getElementById("home").style.display=tab==="home"?"block":"none";
+  document.getElementById("other").style.display=tab==="home"?"none":"block";
+  const titles={energy:"Energy Monitoring",statistics:"Statistics",settings:"Settings"};
+  document.getElementById("other-title").textContent=titles[tab]||tab;
+  const texts={energy:"หน้า Energy จะมีส่วนแสดง Energy Simulation แยกจาก Real Metering (PZEM-004T) ในขั้นตอนถัดไป.",statistics:"พื้นที่สำหรับกราฟสถิติการใช้พลังงานรายวัน / รายเดือน.",settings:"พื้นที่สำหรับตั้งค่า Wi-Fi, อุปกรณ์, และชื่อห้อง."};
+  document.getElementById("other-text").textContent=texts[tab]||"UI preview";
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+render();
+</script>
+</body>
+</html>
